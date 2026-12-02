@@ -1,0 +1,57 @@
+name: imagination-studio
+services:
+  imagination-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: imagination-studio:cuda
+    container_name: imagination-studio
+    restart: unless-stopped
+    gpus: all
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    init: true
+    ipc: host
+    shm_size: "16gb"
+    ports:
+      - "0.0.0.0:7870:7870"
+    environment:
+      #ACCESS_KEY: "bG3TdF8XXFdqqDw2tz5RJTVah01XKTw-"
+      VLLM_ACCESS_KEY: "a6848d9dcc6466fee13de893a7152535823c7cbd9e5bad63e974ad482852cf1e"
+      HOME: /home/studio
+      HOST: 0.0.0.0
+      PORT: "7870"
+      PREFIX: /opt/tensorfold-studio
+      STUDIO_HOME: /data/ImaginationStudio
+      SPARK_MODELS: /models
+      HF_HOME: /models/.cache/huggingface
+      SPARK_COMFY_PORT: "8190"
+      STUDIO_ACCESS_KEY: "on"
+      STUDIO_DEFAULT_BRAIN: local
+      STUDIO_LOCAL_ENDPOINT: http://agentic-api:9000/v1
+      STUDIO_LOCAL_MODEL: dgx-coding
+    volumes:
+      - imagination-studio-data:/data/ImaginationStudio
+      #- imagination-studio-models:/models
+      - /opt/contenedores/animatios/models:/models:rw
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7870/api/state"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - default
+      - model-net
+volumes:
+  imagination-studio-data:
+  imagination-studio-models:
+
+networks:
+  model-net:
+    external: true
+    name: model-net
