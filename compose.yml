@@ -26,6 +26,7 @@ services:
       SPARK_MODELS: /models
       HF_HOME: /models/.cache/huggingface
       SPARK_COMFY_PORT: "8190"
+      SPARK_COMFY_URL: http://host.docker.internal:8188
       STUDIO_ACCESS_KEY: "on"
       STUDIO_DEFAULT_BRAIN: local
       STUDIO_LOCAL_ENDPOINT: http://agentic-api:9000/v1
