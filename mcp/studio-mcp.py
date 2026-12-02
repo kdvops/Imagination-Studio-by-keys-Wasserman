@@ -25,6 +25,12 @@ def studio_key() -> str:
     """The app's access key (app/access.py): STUDIO_KEY, else the studio folder's access-key file, read at each call
     (the app may have made it after this server started)."""
 
+    key_file = os.environ.get("STUDIO_KEY_FILE", "").strip()
+    if key_file:
+        try:
+            return Path(key_file).read_text().strip()
+        except OSError:
+            pass
     if os.environ.get("STUDIO_KEY"):
         return os.environ["STUDIO_KEY"].strip()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
